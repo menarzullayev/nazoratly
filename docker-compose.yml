@@ -1,14 +1,14 @@
-# Local/demo stack: PostgreSQL 16 + one-shot migrations + API.   cp .env.example .env  (fill it)  &&  docker compose up --build
+# Local/demo stack: PostgreSQL 18 + one-shot migrations + API.   cp .env.example .env  (fill it)  &&  docker compose up --build
 # Production: run the same image behind a TLS-terminating proxy, with managed PostgreSQL, and set NAZORATLY_ENV=prod.
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: nazoratly
     volumes:
-      - nazoratly-pgdata:/var/lib/postgresql/data
+      - nazoratly-pgdata18:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d nazoratly"]
       interval: 3s
@@ -110,4 +110,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  nazoratly-pgdata:
+  nazoratly-pgdata18:

@@ -21,7 +21,7 @@ jobs:
         run: uv run ruff check src tests && uv run ruff format --check src tests
       - name: Types (mypy strict)
         run: uv run mypy
-      - name: Tests (real PostgreSQL 16 in Docker)
+      - name: Tests (real PostgreSQL 18 in Docker)
         run: uv run pytest tests -q
       - name: OpenAPI document is up to date
         run: |
