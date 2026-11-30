@@ -5,13 +5,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."                       # -> db/
 export MSYS_NO_PATHCONV=1                     # Git Bash on Windows: do not rewrite container paths
-IMAGE="${PG_IMAGE:-postgres:16-alpine}"
+IMAGE="${PG_IMAGE:-postgres:18-alpine}"
 NAME="nazoratly-schema-test-$$"
 
 cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
-docker run -d --rm --name "$NAME" -e POSTGRES_PASSWORD=test --tmpfs /var/lib/postgresql/data "$IMAGE" >/dev/null
+docker run -d --rm --name "$NAME" -e POSTGRES_PASSWORD=test --tmpfs /var/lib/postgresql "$IMAGE" >/dev/null
 for i in $(seq 1 60); do
   if docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && docker exec "$NAME" psql -U postgres -tAc "select 1" >/dev/null 2>&1; then break; fi
   sleep 1
