@@ -79,7 +79,7 @@ def start_postgres() -> dict[str, Any]:
     name = f"nazoratly-e2e-web-{uuid.uuid4().hex[:8]}"
     docker_retry(
         "run", "-d", "--rm", "--name", name, "-e", f"POSTGRES_PASSWORD={SUPER_PW}",
-        "-p", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql/data", PG_IMAGE,
+        "-p", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql", PG_IMAGE,
         "-c", "max_connections=200", "-c", "fsync=off",
     )  # fmt: skip
     port = int(docker("port", name, "5432/tcp").splitlines()[0].rsplit(":", 1)[1])

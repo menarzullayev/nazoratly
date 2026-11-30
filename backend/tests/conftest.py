@@ -19,7 +19,7 @@ from cryptography.fernet import Fernet
 
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATIONS = ROOT / "db" / "migrations"
-PG_IMAGE = os.environ.get("PG_IMAGE", "postgres:16-alpine")
+PG_IMAGE = os.environ.get("PG_IMAGE", "postgres:18-alpine")
 ROLE_PW = "test-role-pw"
 SUPER_PW = "test-super-pw"
 
@@ -44,7 +44,7 @@ def pg_server() -> Iterator[dict[str, Any]]:
     name = f"nazoratly-api-test-{uuid.uuid4().hex[:8]}"
     _docker(
         "run", "-d", "--rm", "--name", name, "-e", f"POSTGRES_PASSWORD={SUPER_PW}",
-        "-p", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql/data", PG_IMAGE,
+        "-p", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql", PG_IMAGE,
         "-c", "max_connections=200", "-c", "fsync=off",
     )  # fmt: skip
     try:

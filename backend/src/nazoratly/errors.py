@@ -124,7 +124,12 @@ def translate_db_error(exc: psycopg.Error) -> ApiError | None:
     detail = {"constraint": constraint} if constraint else {}
     if isinstance(exc, pgerr.UniqueViolation):
         return Conflict("A record with the same unique value already exists", details=detail)
-    if isinstance(exc, pgerr.ForeignKeyViolation):
+    # PostgreSQL 18 reports a delete blocked by an ON DELETE RESTRICT foreign key as restrict_violation (23001);
+    # 17 and older used foreign_key_violation. Such an error names its constraint; a trigger's own
+    # restrict_violation (append-only tables, finalized rows) does not, and stays a 409 below.
+    if isinstance(exc, pgerr.ForeignKeyViolation) or (
+        isinstance(exc, pgerr.RestrictViolation) and constraint
+    ):
         return Unprocessable(
             d.message_primary or "Referenced record is missing or belongs elsewhere", details=detail
         )
